@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arcane Realm — Fantasy RPG</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== ЭКРАН ЗАГРУЗКИ ===================== -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-orb"></div>
+      <h1 class="game-title">ARCANE REALM</h1>
+      <p class="loading-sub">Магический мир ждёт тебя...</p>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ШАГ 1: ВВОД НИКА ===================== -->
+  <div id="nick-screen" class="hidden">
+    <div class="menu-bg-particles" id="nick-particles"></div>
+    <div class="nick-content">
+      <h1 class="game-title">ARCANE REALM</h1>
+      <p class="menu-sub">Введи своё имя, маг</p>
+      <div class="nick-form">
+        <input
+          type="text"
+          id="nick-input"
+          class="nick-input"
+          placeholder="Твой ник..."
+          maxlength="18"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="btn-play" id="btn-nick-confirm">Продолжить →</button>
+      </div>
+      <p class="nick-hint">От 2 до 18 символов</p>
+    </div>
+  </div>
+
+  <!-- ===================== ШАГ 2: ИНСТРУКЦИЯ ===================== -->
+  <div id="instruction-screen" class="hidden">
+    <div class="menu-bg-particles" id="instr-particles"></div>
+    <div class="instr-panel">
+      <div class="instr-header">
+        <span class="instr-greeting">Привет, <span id="instr-nick-name">Маг</span>!</span>
+        <h2 class="instr-title">⚔️ Arcane Realm</h2>
+      </div>
+      <div class="instr-grid">
+        <div class="instr-card">
+          <div class="instr-card-icon">🎯</div>
+          <h3>Цель игры</h3>
+          <p>Уничтожай монстров на острове, собирай магическую энергию и прокачивай персонажа. Чем дальше от центра — тем сильнее враги. Выживи как можно дольше!</p>
+        </div>
+        <div class="instr-card">
+          <div class="instr-card-icon">🕹️</div>
+          <h3>Управление</h3>
+          <p><span class="key">W A S D</span> или <span class="key">↑ ← ↓ →</span> — движение</p>
+          <p><span class="key">⬆ Улучшить</span> — меню прокачки (пауза)</p>
+          <p>📱 На мобильном — джойстик слева внизу</p>
+        </div>
+        <div class="instr-card">
+          <div class="instr-card-icon">⚡</div>
+          <h3>Механики</h3>
+          <p>🔮 <b>Автоатака</b> — снаряды летят к ближайшему врагу</p>
+          <p>💀 <b>Монстры</b> — патрулируют, преследуют и тоже стреляют</p>
+          <p>🔁 <b>Смерть</b> — улучшения сохраняются при респавне</p>
+        </div>
+        <div class="instr-card">
+          <div class="instr-card-icon">📈</div>
+          <h3>Прокачка</h3>
+          <p>За убийства — <b>XP</b> и <b>⚡ Энергия</b>. Трать энергию на улучшения в меню. Игра на паузе пока ты там.</p>
+          <p>⚠️ Враги становятся сильнее с твоим уровнем!</p>
+        </div>
+      </div>
+      <button class="btn-play btn-start-game" id="btn-start-game">▶ НАЧАТЬ ИГРУ</button>
+    </div>
+  </div>
+
+  <!-- ===================== ИГРОВОЙ ЭКРАН ===================== -->
+  <div id="game-screen" class="hidden">
+
+    <!-- HUD -->
+    <div id="hud">
+      <div id="hud-left">
+        <div class="hud-label">❤️ HP</div>
+        <div class="bar-wrap"><div id="hp-bar" class="bar hp-bar"></div></div>
+        <div id="hp-text">100 / 100</div>
+      </div>
+      <div id="hud-center">
+        <div id="level-badge">LVL <span id="player-level">1</span></div>
+        <div class="bar-wrap exp-wrap"><div id="exp-bar" class="bar exp-bar"></div></div>
+        <div id="exp-text">0 / 100 XP</div>
+      </div>
+      <div id="hud-right">
+        <div id="hud-nick">⚔️ <span id="hud-nick-name">—</span></div>
+        <div id="mana-text">⚡<span id="mana-val">0</span></div>
+        <button id="btn-upgrade" class="upgrade-btn">⬆ УЛУЧШИТЬ</button>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Мобильный джойстик -->
+    <div id="joystick-area">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== МЕНЮ АПГРЕЙДОВ ===================== -->
+  <div id="upgrade-screen" class="hidden">
+    <div class="upgrade-panel">
+
+      <!-- Левая колонка: апгрейды -->
+      <div class="upgrade-col-left">
+        <h2>⬆ УЛУЧШЕНИЯ</h2>
+        <div id="upgrade-mana-display">⚡ Энергия: <span id="upg-mana">0</span></div>
+        <div id="upgrades-list"></div>
+        <button class="btn-close-upg" id="btn-close-upg">✕ Вернуться в игру</button>
+      </div>
+
+      <!-- Правая колонка: профиль -->
+      <div class="upgrade-col-right">
+        <div class="profile-card">
+          <div class="profile-avatar">🔮</div>
+          <div class="profile-name" id="profile-nick">Маг</div>
+          <div class="profile-level">Уровень <span id="profile-lvl">1</span></div>
+          <div class="profile-stats">
+            <div class="stat-row">
+              <span class="stat-icon">❤️</span>
+              <span class="stat-label">Здоровье</span>
+              <span class="stat-val" id="pstat-hp">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon">⚔️</span>
+              <span class="stat-label">Урон</span>
+              <span class="stat-val" id="pstat-atk">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon">🎯</span>
+              <span class="stat-label">Радиус атаки</span>
+              <span class="stat-val" id="pstat-range">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon">💨</span>
+              <span class="stat-label">Скорость</span>
+              <span class="stat-val" id="pstat-speed">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon">✨</span>
+              <span class="stat-label">Реген HP/сек</span>
+              <span class="stat-val" id="pstat-regen">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon">💀</span>
+              <span class="stat-label">Убийств</span>
+              <span class="stat-val" id="pstat-kills">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН СМЕРТИ ===================== -->
+  <div id="death-screen" class="hidden">
+    <div class="death-panel">
+      <div class="death-skull">💀</div>
+      <h2 id="death-title">Ты пал...</h2>
+      <p id="death-stats"></p>
+      <button class="btn-play" id="btn-respawn">🔄 Возродиться</button>
+    </div>
+  </div>
+
+  <!-- ===================== УВЕДОМЛЕНИЯ ===================== -->
+  <div id="notifications"></div>
+
+  <!-- Бейдж паузы -->
+  <div id="pause-badge" class="hidden">⏸ ПАУЗА</div>
+
+  <script src="game.js"></script>
+</body>
+</html>
